@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>waypoint_sensors</name>
+  <version>0.1.0</version>
+  <description>Standalone ROS 2 robotics examples extracted from Project</description>
+  <maintainer email="195589969+Pranav-710@users.noreply.github.com">Pranav Singh</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
