@@ -1,30 +1,19 @@
-# GPS Waypoint Navigation & Obstacle Sensing
+# GPS waypoint navigation
 
-Related source examples for GPS, IMU and LiDAR based mobile robot navigation. The standalone code in this repository is sensor processing, not a complete autonomous path planner.
+GPS, heading and LiDAR experiments for mobile robot navigation. This repository contains the sensor-side nodes; the full rover navigation code is in our team workspace.
 
-| File | Purpose |
-| --- | --- |
-| `src/gps_sub.cpp` | Receives GPS fix and IMU heading, publishes data on `/gps_data` |
-| `src/lidar_min_dist.cpp` | Reports minimum scan range and its angle |
+## Nodes
 
-The collaborative [NOIR-26 RADO controller](https://github.com/Pranav-710/NOIR-26/blob/main/src/cpp_pubsub/src/rado_final.cpp) demonstrates related waypoint guidance and reactive avoidance. It remains in the team repository, with original credits intact; it is not the exact standalone robot firmware.
+- [gps_sub.cpp](src/gps_sub.cpp) — reads latitude and longitude from /fix and heading from /imu_data, publishes on /gps_data.
+- [lidar_min_dist.cpp](src/lidar_min_dist.cpp) — finds the nearest scan reading and its angle from /ldlidar_node/scan.
 
-## Principle
+The idea behind waypoint navigation is to convert GPS coordinates into a metric frame, calculate the bearing to the target and compare it with the IMU heading. LiDAR helps detect obstacles along the way.
 
-Find the target displacement in a metric coordinate frame, compute desired bearing, compare it with IMU heading and adjust motion. LiDAR ranges can guide obstacle avoidance. No A*, Dijkstra, SLAM or complete standalone navigation implementation is claimed here.
+See the [RADO controller in NOIR-26](https://github.com/Pranav-710/NOIR-26/blob/main/src/cpp_pubsub/src/rado_final.cpp) for the team implementation of waypoint guidance and reactive avoidance. There is no global path planner in this standalone package.
 
-## Run (after building)
+## Build and run
 
-```bash
-ros2 run waypoint_sensors gps_sub
-ros2 run waypoint_sensors lidar_min_dist
-```
-
-Provide the expected `/fix`, `/imu_data` and `/ldlidar_node/scan` inputs from compatible sensor drivers. Inspect topic types and QoS. The original LiDAR code does not explicitly reject all out-of-range readings; review it before using it for motion decisions.
-
-## Build
-
-In a sourced ROS 2 terminal (install ROS 2, rosdep and colcon first):
+With ROS 2, colcon and rosdep installed and sourced:
 
 ```bash
 mkdir -p ~/mini_projects_ws/src
@@ -36,4 +25,13 @@ colcon build --packages-select waypoint_sensors
 source install/setup.bash
 ```
 
-Source the workspace in each terminal. Build and runtime verification of this extracted package are pending. Source copied without algorithm changes from [Project](https://github.com/Pranav-710/Project); original attribution and Apache-2.0 license are retained.
+In separate sourced terminals:
+
+```bash
+ros2 run waypoint_sensors gps_sub
+ros2 run waypoint_sensors lidar_min_dist
+```
+
+Start compatible sensor drivers first. Check topic types, QoS, heading units and LiDAR range limits. The original minimum-distance code needs better invalid-range filtering before it is used to command motors.
+
+Source from [Project](https://github.com/Pranav-710/Project), unchanged. Standalone build/runtime check pending. [Apache-2.0 license](LICENSE).
